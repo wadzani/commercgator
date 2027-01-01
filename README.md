@@ -8,7 +8,7 @@ This is version 2: a static site with three landing page designs and a working
 assessment tool, now with a consultant layer on top. The 24 questions, the
 scoring rules and the verdict rules are unchanged from version 1. All
 processing is client-side. Nothing is uploaded to a server. Version 1 is kept
-untouched in `../sciprise-site-v1-backup/`.
+untouched in `../commergator-site-v1-backup/`.
 
 ## What is inside
 
@@ -89,7 +89,7 @@ is uploaded to a server.
 No build step and no server code. Serve the folder over HTTP and open it:
 
 ```
-cd sciprise
+cd sciprise-site
 python3 -m http.server 8000
 ```
 
