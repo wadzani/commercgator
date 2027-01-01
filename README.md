@@ -1,6 +1,6 @@
-# Commergator, version 2
+# Sciprise, version 2
 
-Commergator is a platform where a researcher uploads a research paper, answers
+Sciprise is a platform where a researcher uploads a research paper, answers
 in-depth questions about it, and gets a commercialization pipeline. Tagline:
 "From paper to product."
 
@@ -8,7 +8,7 @@ This is version 2: a static site with three landing page designs and a working
 assessment tool, now with a consultant layer on top. The 24 questions, the
 scoring rules and the verdict rules are unchanged from version 1. All
 processing is client-side. Nothing is uploaded to a server. Version 1 is kept
-untouched in `../commergator-site-v1-backup/`.
+untouched in `../sciprise-site-v1-backup/`.
 
 ## What is inside
 
@@ -32,7 +32,7 @@ untouched in `../commergator-site-v1-backup/`.
   PDF text extraction, adaptive follow-ups, evidence notes, and save and
   compare.
 - `app/consultant.js`: the consultant report: executive summary, analysis per
-  dimension with a named book and lesson behind each judgement, experiments
+  dimension grounded in standard business knowledge behind each judgement, experiments
   with pass criteria, the 30-day plan, the risk register, the route and funding
   recommendation, the one-page printable summary, and the compare table.
 - `app/app.css`: styling for the tool.
@@ -69,12 +69,12 @@ one decimal place. Verdict rules, in order:
 
 The consultant report shows an executive summary (verdict, strongest
 dimensions, biggest blocker, single most important next step), the scores per
-dimension with bars, analysis per dimension with a named book and lesson
+dimension with bars, analysis per dimension grounded in standard business knowledge
 behind each judgement and the exact next step, the gaps (every dimension below
 5 with a specific next action), one experiment with a pass criterion and a time
 frame per weak dimension, a 30-day action plan week by week with the first
 three steps editable (step, owner, date), a risk register, a route and funding
-recommendation with the three questions a funder would ask next, the six-stage
+recommendation with the three questions a funder would ask next, the fifteen-stage
 pipeline with tasks and gates and which stages are open or blocked, a one-page
 printable summary, and the full scoring detail (each question's points, each
 dimension's points, and the verdict rule applied). "Download report" opens the
@@ -89,7 +89,7 @@ is uploaded to a server.
 No build step and no server code. Serve the folder over HTTP and open it:
 
 ```
-cd commergator
+cd sciprise
 python3 -m http.server 8000
 ```
 
@@ -115,5 +115,5 @@ institutional subscriptions from $245 per month (proposed).
 
 ## Source
 
-Commergator is a project of the Academic and Grant Writing Enclave.
+Sciprise is a project of the Academic and Grant Writing Enclave.
 Founder: Wadzani Dauda Palnam, PhD, D.D., FSPR, FLS.
