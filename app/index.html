@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commergator assessment tool</title>
+<meta name="description" content="Upload a research paper, answer 24 questions, and get a commercialization pipeline. Commergator runs entirely in your browser.">
+<link rel="stylesheet" href="app.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><img src="../assets/mark.svg" alt="Commergator mark"> Commergator</a>
+    <nav>
+      <a href="../index.html">Back to Commergator</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1>Commergator assessment tool</h1>
+    <p class="lede">Upload a research paper, answer 24 in-depth questions, and get your commercialization pipeline. Everything runs in your browser. Nothing is uploaded to a server.</p>
+
+    <ol class="steps-nav">
+      <li class="active" id="nav-step-1"><span class="n">1</span> Upload</li>
+      <li id="nav-step-2"><span class="n">2</span> Questions</li>
+      <li id="nav-step-3"><span class="n">3</span> Report</li>
+    </ol>
+
+    <section class="card" id="step-upload">
+      <h2>Step 1: Upload the paper</h2>
+      <p>Choose a PDF of the research paper. Commergator reads the title and the abstract from it. You can edit both fields after extraction.</p>
+      <label for="pdf-file">Research paper (PDF)</label>
+      <input type="file" id="pdf-file" accept=".pdf,application/pdf">
+      <p class="small" id="pdf-status">No file chosen yet.</p>
+
+      <div class="notice hidden" id="paste-fallback">
+        <strong>Paste the details by hand.</strong>
+        <span id="paste-fallback-note">The PDF reader is not available, so please enter the title and abstract in the fields below.</span>
+      </div>
+
+      <label for="paper-title">Paper title</label>
+      <input type="text" id="paper-title" placeholder="Paste or type the paper title here">
+
+      <label for="paper-abstract">Abstract</label>
+      <textarea id="paper-abstract" placeholder="Paste or type the abstract here"></textarea>
+
+      <div class="btn-row">
+        <button class="btn-secondary" type="button" id="load-example">Load fictional example</button>
+        <button class="btn-secondary" type="button" id="clear-paper">Clear</button>
+      </div>
+      <p class="small">The example is a <strong>fictional</strong> low-cost cassava drying method, provided so you can try the tool without a PDF. It is not a real paper. <span class="fictional-tag">FICTIONAL EXAMPLE</span></p>
+    </section>
+
+    <section class="card" id="step-questions">
+      <h2>Step 2: Answer in-depth questions</h2>
+      <p>Twenty-four questions, three per dimension. Choose the answer that fits best. Each answer is worth 0, 1 or 2 points, and the points are shown with each question.</p>
+      <div id="questions"></div>
+      <p class="small hidden" id="unanswered-note"></p>
+      <div class="btn-row">
+        <button class="btn" type="button" id="calculate">Calculate my report</button>
+        <button class="btn-secondary" type="button" id="clear-answers">Clear answers</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="step-report">
+      <h2>Step 3: Your commercialization pipeline</h2>
+      <div id="report"></div>
+      <div class="btn-row no-print">
+        <button class="btn" type="button" id="download-report">Download report</button>
+        <button class="btn-secondary" type="button" id="start-again">Start again</button>
+      </div>
+      <p class="small no-print">Download report opens the print view, so you can save the report as a PDF.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="app-footer">
+  <div class="wrap">
+    <p>Commergator is a project of the Academic and Grant Writing Enclave. Founder: Wadzani Dauda Palnam, PhD, D.D., FSPR, FLS.</p>
+    <p>All processing is client-side. Your paper and your answers never leave your browser.</p>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
