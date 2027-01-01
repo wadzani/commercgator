@@ -1,0 +1,14 @@
+/* Commergator dark theme. */
+:root {
+  --bg: #14213d;
+  --header-bg: #101c33;
+  --surface: #1b2f4d;
+  --card-bg: #1e3455;
+  --text: #ffffff;
+  --muted: #c7d0dd;
+  --accent: #fca311;
+  --accent-text: #14213d;
+  --border: rgba(255, 255, 255, 0.16);
+  --border-strong: rgba(255, 255, 255, 0.45);
+  --hover-bg: rgba(255, 255, 255, 0.08);
+}
