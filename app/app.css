@@ -80,9 +80,16 @@ select.unanswered { border-color: #D8481C; background: #FFF1E8; color: #1E0B11; 
 }
 .btn-secondary:hover { background: rgba(255, 255, 255, 0.08); }
 .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+.example-downloads { list-style: none; margin: 12px 0 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.example-downloads a { font-size: 15.5px; }
 .fictional-tag {
   display: inline-block; font-size: 12.5px; font-weight: 700; letter-spacing: 0.5px;
   border: 1px solid #FC5C1C; color: #FC5C1C; padding: 3px 9px; border-radius: 20px;
+  vertical-align: middle; margin-left: 8px;
+}
+.real-tag {
+  display: inline-block; font-size: 12.5px; font-weight: 700; letter-spacing: 0.5px;
+  border: 1px solid #2E7D32; color: #7ED491; padding: 3px 9px; border-radius: 20px;
   vertical-align: middle; margin-left: 8px;
 }
 

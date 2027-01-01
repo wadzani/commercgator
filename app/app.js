@@ -256,6 +256,31 @@
     answers: [2, 2, 1, 2, 1, 1, 1, 1, 0, 2, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1]
   };
 
+  /* Second fictional example paper, clearly labelled fictional.
+     A perovskite solar cell material. Its answers score Licence-ready,
+     so users see a different verdict and all fifteen stages open. */
+  var EXAMPLE_SOLAR = {
+    title: 'A Stable Perovskite Solar Cell Material with Improved Efficiency for Hot Climates (fictional example)',
+    authors: 'Fictional example',
+    year: '',
+    venue: 'Fictional example',
+    abstract: 'Fictional example. This study reports a perovskite solar cell material that holds its efficiency in hot climates. In laboratory tests the cells reached 24.1 percent efficiency and kept more than 90 percent of that efficiency after 1,000 hours at 85 degrees Celsius. A patent application has been filed, and a solar panel manufacturer has piloted the material in a small production run. The study asks whether the material can be licensed for commercial production.',
+    answers: [2, 2, 2, 2, 2, 1, 2, 1, 2, 2, 2, 1, 2, 2, 1, 2, 1, 2, 2, 2, 1, 2, 2, 1]
+  };
+
+  /* Real example: Jinek et al. 2012, Science. A real published paper whose
+     finding was commercialised as Casgevy, the first CRISPR medicine.
+     The abstract below is a summary in our own words, not the paper's
+     abstract. Its answers reflect the real history and score Licence-ready. */
+  var EXAMPLE_CRISPR = {
+    title: 'A programmable dual-RNA-guided DNA endonuclease in adaptive bacterial immunity (Jinek et al., 2012, real example)',
+    authors: 'Martin Jinek, Krzysztof Chylinski, Ines Fonfara, Michael Hauer, Jennifer A. Doudna and Emmanuelle Charpentier',
+    year: '2012',
+    venue: 'Science, 337(6096), 816-821. DOI: 10.1126/science.1225829',
+    abstract: 'Real example. In 2012, Jinek and colleagues showed that the Cas9 protein could be programmed with a single guide RNA to cut DNA at a chosen site. That finding became the basis of CRISPR gene editing, and of Casgevy, the first CRISPR medicine, approved in 2023 for sickle cell disease and beta thalassemia.',
+    answers: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 2, 2, 1, 2, 2, 2]
+  };
+
   /* Pure scoring functions. */
 
   function dimensionScore(points) {
@@ -775,18 +800,30 @@
       });
     }
 
-    $('load-example').addEventListener('click', function () {
-      setPaper(EXAMPLE);
+    function loadExample(example, label) {
+      setPaper(example);
       for (var i = 0; i < 24; i++) {
         var sel = $('q' + i);
-        sel.value = String(EXAMPLE.answers[i]);
+        sel.value = String(example.answers[i]);
         var pts = $('pts-' + i);
-        pts.textContent = EXAMPLE.answers[i] + (EXAMPLE.answers[i] === 1 ? ' point' : ' points');
+        pts.textContent = example.answers[i] + (example.answers[i] === 1 ? ' point' : ' points');
         sel.classList.remove('unanswered');
       }
-      statusEl.textContent = 'Fictional example loaded. The answers are pre-filled. Press "Calculate my report" to see the result.';
+      statusEl.textContent = label + ' loaded. The answers are pre-filled. Press "Calculate my report" to see the result.';
       setStepNav(2);
       document.getElementById('step-questions').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    $('load-example').addEventListener('click', function () {
+      loadExample(EXAMPLE, 'Fictional cassava example');
+    });
+
+    $('load-example-solar').addEventListener('click', function () {
+      loadExample(EXAMPLE_SOLAR, 'Fictional solar cell example');
+    });
+
+    $('load-example-crispr').addEventListener('click', function () {
+      loadExample(EXAMPLE_CRISPR, 'Real CRISPR example');
     });
 
     $('clear-paper').addEventListener('click', function () {
@@ -892,6 +929,8 @@
       FOLLOW_UPS: FOLLOW_UPS,
       STAGES: STAGES,
       EXAMPLE: EXAMPLE,
+      EXAMPLE_SOLAR: EXAMPLE_SOLAR,
+      EXAMPLE_CRISPR: EXAMPLE_CRISPR,
       STORAGE_KEY: STORAGE_KEY,
       dimensionScore: dimensionScore,
       computeScores: computeScores,
