@@ -161,13 +161,12 @@
   ];
 
   /* The three questions a funder or investor would ask next.
-     From Secrets of Sand Hill Road: VCs decide on team, market, traction
-     and defensibility. From Venture Deals: a term sheet is economics
-     versus control. */
+     VCs decide on team, market, traction and defensibility.
+     A term sheet is economics versus control. */
   var FUNDER_QUESTIONS = [
-    'Who is the team, and what have they built or sold before? (Team, from Secrets of Sand Hill Road.)',
-    'How big is the beachhead, and how do you reach the first ten buyers? (Market, from Secrets of Sand Hill Road.)',
-    'What traction exists, who has paid, piloted or pre-ordered, and what protects this from a rival? (Traction and defensibility, from Secrets of Sand Hill Road.)'
+    'Who is the team, and what have they built or sold before?',
+    'How big is the beachhead, and how do you reach the first ten buyers?',
+    'What traction exists, who has paid, piloted or pre-ordered, and what protects this from a rival?'
   ];
 
   function escapeHtml(s) {
