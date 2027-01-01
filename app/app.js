@@ -281,6 +281,38 @@
     answers: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 2, 2, 1, 2, 2, 2]
   };
 
+  /* Real example: Kariko et al. 2005, Immunity. A real published paper whose
+     finding was commercialised as the mRNA COVID-19 vaccines Comirnaty and
+     Spikevax. The abstract below is a summary in our own words, not the
+     paper's abstract. Its answers reflect the real history and score
+     Licence-ready. The two 1s are Competition (rival mRNA platforms exist)
+     and Intellectual Property (Moderna sued Pfizer and BioNTech in 2022). */
+  var EXAMPLE_MRNA = {
+    title: 'Suppression of RNA recognition by Toll-like receptors: the impact of nucleoside modification and the evolutionary origin of RNA (Kariko et al., 2005, real example)',
+    authors: 'Katalin Kariko, Michael Buckstein, Houping Ni and Drew Weissman',
+    year: '2005',
+    venue: 'Immunity, 23(2), 165-175. DOI: 10.1016/j.immuni.2005.06.008',
+    abstract: 'Real example. In 2005, Kariko and Weissman showed that swapping uridine for pseudouridine in synthetic mRNA stops the immune system treating it as foreign. That finding became the basis of mRNA medicines, and of the COVID-19 vaccines Comirnaty and Spikevax, first authorised in December 2020.',
+    answers: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 2, 2, 1, 2, 2, 2]
+  };
+
+  /* Real example: Brin and Page 1998, Computer Networks and ISDN Systems.
+     A real published paper whose finding was commercialised as Google
+     Search. The abstract below is a summary in our own words, not the
+     paper's abstract. Its answers reflect the real history and score
+     Licence-ready. The one 1 is Competition (rivals can copy link-based
+     ranking in part). Freedom to operate was settled by the Stanford
+     exclusive licence, so Intellectual Property scores 2 on all three
+     questions. */
+  var EXAMPLE_PAGERANK = {
+    title: 'The anatomy of a large-scale hypertextual Web search engine (Brin and Page, 1998, real example)',
+    authors: 'Sergey Brin and Lawrence Page',
+    year: '1998',
+    venue: 'Computer Networks and ISDN Systems, 30(1-7), 107-117. DOI: 10.1016/S0169-7552(98)00110-X',
+    abstract: 'Real example. In 1998, Brin and Page showed that a web page can be ranked by the links that point to it, with a vote from an important page counting for more. That finding became PageRank, and Google Search, which still handles about nine in ten searches worldwide.',
+    answers: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 2, 2]
+  };
+
   /* Pure scoring functions. */
 
   function dimensionScore(points) {
@@ -826,6 +858,14 @@
       loadExample(EXAMPLE_CRISPR, 'Real CRISPR example');
     });
 
+    $('load-example-mrna').addEventListener('click', function () {
+      loadExample(EXAMPLE_MRNA, 'Real mRNA example');
+    });
+
+    $('load-example-pagerank').addEventListener('click', function () {
+      loadExample(EXAMPLE_PAGERANK, 'Real PageRank example');
+    });
+
     $('clear-paper').addEventListener('click', function () {
       fileInput.value = '';
       setPaper({ title: '', abstract: '', authors: '', year: '', venue: '' });
@@ -931,6 +971,8 @@
       EXAMPLE: EXAMPLE,
       EXAMPLE_SOLAR: EXAMPLE_SOLAR,
       EXAMPLE_CRISPR: EXAMPLE_CRISPR,
+      EXAMPLE_MRNA: EXAMPLE_MRNA,
+      EXAMPLE_PAGERANK: EXAMPLE_PAGERANK,
       STORAGE_KEY: STORAGE_KEY,
       dimensionScore: dimensionScore,
       computeScores: computeScores,
