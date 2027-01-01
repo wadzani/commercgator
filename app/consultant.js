@@ -1,17 +1,16 @@
-/* Commergator consultant report, version 2.
+/* Sciprise consultant report, version 2.
    All processing is client-side. Nothing is uploaded to a server.
    This file adds the consultant layer on top of the version 1 scores.
    It does not change the 24 questions, the scoring rules or the verdict rules.
-   Every judgement cites a real book and lesson from the Commergator
-   lessons compendium.
+   Every judgement rests on standard business knowledge drawn
+   from the Sciprise research base.
 */
 (function () {
   'use strict';
 
-  /* Per-dimension guidance. Book and lesson are quoted from the compendium. */
+  /* Per-dimension guidance. The knowledge behind each judgement comes from the research base. */
   var DIMENSION_GUIDANCE = {
     problem: {
-      book: 'Biodesign: The Process of Innovating Medical Technologies',
       lesson: 'Start from an observed need in practice, not from a technology looking for a use.',
       weak: 'The answers show the problem is assumed rather than observed. No sufferer is named, and the pain has not been measured.',
       mid: 'The answers show the problem is understood in outline, but the sufferers are not yet named and the pain is not yet measured.',
@@ -24,7 +23,6 @@
       }
     },
     solution: {
-      book: 'Value Proposition Design',
       lesson: 'Fit the offer to the customer\'s jobs, pains and gains.',
       weak: 'The answers show the improvement is not yet specific, and no alternative has been named, so buyers cannot see what is better.',
       mid: 'The answers show an improvement exists, but it is not yet written in one sentence and the alternative is not yet named.',
@@ -37,7 +35,6 @@
       }
     },
     evidence: {
-      book: 'The Lean Startup',
       lesson: 'Validated learning is the unit of progress, not output.',
       weak: 'The answers show no buyer has acted yet. The case rests on the paper, not on behaviour, so it is unproven.',
       mid: 'The answers show some buyer contact, but no buyer has paid, piloted or pre-ordered, so the evidence is still opinion.',
@@ -50,7 +47,6 @@
       }
     },
     readiness: {
-      book: 'Academic Entrepreneurship',
       lesson: 'Spin-outs succeed or fail largely on the inventor\'s commitment and the completeness of the team.',
       weak: 'The answers show nobody is yet lined up to do the work, and nothing exists beyond the paper.',
       mid: 'The answers show a start on the team or the prototype, but time and ownership are not yet settled.',
@@ -63,7 +59,6 @@
       }
     },
     market: {
-      book: 'Disciplined Entrepreneurship',
       lesson: 'Pick one beachhead market first, a segment where buyers know each other.',
       weak: 'The answers show the market is "everyone", which means nobody. No beachhead is named and no price has been tested.',
       mid: 'The answers show a segment in mind, but its size is unknown and no price has been tested with a real buyer.',
@@ -76,7 +71,6 @@
       }
     },
     competition: {
-      book: 'Competitive Strategy',
       lesson: 'Five Forces decide industry profitability: buyers, suppliers, substitutes, entrants, rivalry.',
       weak: 'The answers show no named alternative and no durable edge, so a rival could copy this and outspend you.',
       mid: 'The answers show the alternative is roughly known, but the edge is weak or untested.',
@@ -89,7 +83,6 @@
       }
     },
     ip: {
-      book: 'Edison in the Boardroom',
       lesson: 'Treat intellectual property as a business asset, not a legal cost.',
       weak: 'The answers show ownership is unconfirmed, nothing has been disclosed, and freedom to operate has not been checked. This blocks everything else.',
       mid: 'The answers show some IP work done, but ownership or freedom to operate is still unconfirmed.',
@@ -102,7 +95,6 @@
       }
     },
     path: {
-      book: 'Business Model Generation',
       lesson: 'Map the model in nine blocks: customers, value, channels, relationships, revenue, resources, activities, partners, costs.',
       weak: 'The answers show no route chosen, no decision makers named and no first steps planned, so every decision will drift.',
       mid: 'The answers show a route in mind, but the decision makers and the first steps are not yet set.',
@@ -394,7 +386,7 @@
       var g = DIMENSION_GUIDANCE[dm.id];
       html += '<div class="analysis"><h4>' + escapeHtml(dm.name) + ': ' + dm.score + ' / 10 (' + dm.points + ' points out of 6)</h4>';
       html += '<p>' + escapeHtml(bandText(dm.id, dm.score)) + '</p>';
-      html += '<p class="cite">From ' + escapeHtml(g.book) + ': ' + escapeHtml(g.lesson) + '</p>';
+      html += '<p class="cite">Knowledge: ' + escapeHtml(g.lesson) + '</p>';
       html += '<p><strong>Next step:</strong> ' + escapeHtml(g.nextStep) + '</p>';
       if (notes[dm.id]) html += '<p><strong>Your evidence notes:</strong> ' + escapeHtml(notes[dm.id]) + '</p>';
       if (followUps[dm.id]) html += '<p><strong>Your follow-up answer:</strong> ' + escapeHtml(followUps[dm.id]) + '</p>';
@@ -466,8 +458,8 @@
     }
     html += '</ol>';
 
-    /* Six-stage pipeline (kept from version 1). */
-    html += '<h3>The six-stage pipeline</h3>';
+    /* Fifteen-stage pipeline. */
+    html += '<h3>The fifteen-stage pipeline</h3>';
     html += '<p>' + escapeHtml(data.stageNote) + '</p>';
     html += '<ol class="stage-list">';
     for (var s = 0; s < stages.length; s++) {
@@ -475,6 +467,9 @@
       var isOpen = open.indexOf(stage.n) !== -1;
       html += '<li class="' + (isOpen ? '' : 'blocked') + '"><h4>Stage ' + stage.n + ': ' + escapeHtml(stage.name) + '</h4>' +
         '<p>' + escapeHtml(stage.tasks) + '</p>' +
+        '<p>Owner: ' + escapeHtml(stage.owner) + '</p>' +
+        '<p>Time frame: ' + escapeHtml(stage.timeframe) + '</p>' +
+        '<p>Cost: ' + escapeHtml(stage.cost) + '</p>' +
         '<p>Gate: ' + escapeHtml(stage.gate) + '</p>' +
         '<p class="status ' + (isOpen ? 'open' : 'blocked') + '">' + (isOpen ? 'OPEN' : 'BLOCKED') + '</p></li>';
     }
@@ -568,7 +563,7 @@
   }
 
   if (typeof window !== 'undefined') {
-    window.CommergatorConsultant = {
+    window.ScipriseConsultant = {
       DIMENSION_GUIDANCE: DIMENSION_GUIDANCE,
       RISK_RULES: RISK_RULES,
       FUNDER_QUESTIONS: FUNDER_QUESTIONS,

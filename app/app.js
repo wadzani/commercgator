@@ -1,4 +1,4 @@
-/* Commergator assessment tool, version 2.
+/* Sciprise assessment tool, version 2.
    All processing is client-side. Nothing is uploaded to a server.
    Scoring: each dimension has 3 questions, max 6 points.
    Dimension score = round(points / 6 * 10), a whole number 0 to 10.
@@ -180,28 +180,70 @@
     path: 'What is the first step, who owns it, and by when?'
   };
 
-  var STORAGE_KEY = 'commergator-assessments-v1';
+  var STORAGE_KEY = 'sciprise-assessments-v1';
 
-  /* The six pipeline stages. */
+  /* The fifteen pipeline stages. */
   var STAGES = [
-    { n: 1, name: 'Assess',
+    { n: 1, name: 'Opportunity Assessment',
       tasks: 'Complete the eight-dimension assessment. Record the verdict and the gaps.',
+      owner: 'The researcher.', timeframe: '1 week.', cost: 'Free.',
       gate: 'Verdict issued. A Not commercializable verdict stops the pipeline here.' },
-    { n: 2, name: 'Protect',
-      tasks: 'Confirm who owns the IP. Disclose it to the technology transfer office. Choose the protection route. File where justified.',
+    { n: 2, name: 'Intellectual Property Protection',
+      tasks: 'Confirm who owns the IP. Disclose it to the technology transfer office. Check freedom to operate. File where justified.',
+      owner: 'Researcher with the technology transfer office.', timeframe: '2 to 4 weeks.', cost: 'Mostly time; filing costs vary by field and country.',
       gate: 'IP position documented before any pitch or publication.' },
-    { n: 3, name: 'Validate with real buyers',
-      tasks: 'Interview buyers. Test willingness to pay. Seek pre-orders or pilot commitments.',
+    { n: 3, name: 'Customer Validation',
+      tasks: 'Name the beachhead. Interview buyers with Mom Test rules. Test willingness to pay.',
+      owner: 'The researcher.', timeframe: '2 to 4 weeks.', cost: 'Mostly time.',
       gate: 'Named buyers show behavioural evidence, not opinions.' },
-    { n: 4, name: 'Prove it with a prototype or pilot',
-      tasks: 'Build the prototype or run the pilot with a real user. Measure against a stated result.',
+    { n: 4, name: 'Proof of Concept',
+      tasks: 'Build the smallest testable prototype or run a pilot with a real user. Measure against a stated result.',
+      owner: 'Researcher and team.', timeframe: '1 to 3 months.', cost: 'Varies by field; keep it to the smallest test that proves the claim.',
       gate: 'The pilot meets its stated pass threshold.' },
-    { n: 5, name: 'Business model and funding',
-      tasks: 'Choose the model. Set pricing. Map costs. Select the funding route.',
-      gate: 'The model covers its costs at a price buyers accept.' },
-    { n: 6, name: 'Launch',
-      tasks: 'Win the first paying customers. Deliver. Gather feedback. Decide to grow or stop.',
-      gate: 'Paying customers and a repeatable way to reach more.' }
+    { n: 5, name: 'Business Model Development',
+      tasks: 'Map the nine-block canvas. Set the price from buyer evidence. Choose the route: licence, spin-out or service. Decide which funding fits which stage: grants, angels, venture capital.',
+      owner: 'Researcher with the technology transfer office or founders.', timeframe: '1 to 3 months.', cost: 'Mostly time; legal and filing costs as advised.',
+      gate: 'The model covers its costs at a price buyers accept, and the funding plan names the routes to reach launch.' },
+    { n: 6, name: 'Grant Funding',
+      tasks: 'List the grants that fit the stage and field. Match each grant’s rules and deadlines. Write the application from the evidence. Track decisions.',
+      owner: 'Researcher with the technology transfer office or grants office.', timeframe: '1 to 3 months per application; decisions take months.', cost: 'Mostly time; no equity given up.',
+      gate: 'At least one grant applied for with the evidence pack ready, or one grant won to fund the next stage.' },
+    { n: 7, name: 'Angel Investment',
+      tasks: 'Build the one-page summary and the short deck from the validation evidence. List angels who invest in the field and stage. Get warm introductions. Answer diligence.',
+      owner: 'Researcher and founders.', timeframe: '2 to 4 months.', cost: 'Mostly time; legal costs for the investment documents.',
+      gate: 'A term sheet or a committed angel cheque, with IP and ownership clean for diligence.' },
+    { n: 8, name: 'Commercial Launch',
+      tasks: 'Ship the first version. Onboard the first ten buyers. Collect proof and testimonials.',
+      owner: 'The team.', timeframe: '1 to 2 months.', cost: 'Launch costs vary; keep the launch to the beachhead only.',
+      gate: 'Ten paying users, or the beachhead target, using it, with a repeatable onboarding.' },
+    { n: 9, name: 'Go-to-Market',
+      tasks: 'Set the positioning and the messaging from buyer language. Choose two channels that reach the beachhead. Publish proof. Generate demand.',
+      owner: 'The team, or a marketing lead.', timeframe: '2 to 3 months, then ongoing.', cost: 'Mostly time plus channel spend as tested.',
+      gate: 'A steady flow of qualified enquiries from the beachhead, at a known cost per enquiry.' },
+    { n: 10, name: 'Sales',
+      tasks: 'Run a simple sales process: qualify, demo, pilot, close. Put pricing in writing. Set up distribution. Agree contracts and terms.',
+      owner: 'The team, or a sales lead.', timeframe: '2 to 3 months, then ongoing.', cost: 'Mostly time; sales tools as needed.',
+      gate: 'A repeatable close: the same steps win the next three customers, and revenue covers the cost of winning them.' },
+    { n: 11, name: 'Operations and Customer Success',
+      tasks: 'Deliver and onboard. Answer support within stated times. Measure satisfaction and retention. Fix what breaks. Collect proof for the next sale.',
+      owner: 'The team, or an operations and customer lead.', timeframe: 'Ongoing from the first sale.', cost: 'Support time plus delivery costs, covered by revenue.',
+      gate: 'Customers stay and renew, or reorder, at the target rate, and the support load is known and staffed.' },
+    { n: 12, name: 'Venture Capital',
+      tasks: 'Build the investor list: funds that invest in the field, stage and geography. Prepare the data room: IP, evidence, traction, financials. Take meetings. Qualify the right partner, not just any cheque.',
+      owner: 'Founders and the leadership team.', timeframe: '3 to 6 months.', cost: 'Time plus legal and data-room costs.',
+      gate: 'A shortlist of funds in active discussion, with the data room complete.' },
+    { n: 13, name: 'Fundraising',
+      tasks: 'Build the deck and the financial model. Run the investor pipeline. Negotiate the term sheet: valuation, control, milestones. Close legally and get the money in the bank. Report to investors.',
+      owner: 'Founders with legal counsel.', timeframe: '3 to 6 months per round.', cost: 'Legal and advisory costs, paid from the round.',
+      gate: 'The round closes with the money in the bank and the milestones it funds named.' },
+    { n: 14, name: 'Scaling',
+      tasks: 'Hire and systematise: playbooks and OKRs. Enter the next segment or geography. Build partnerships and distribution at scale. Protect the edge.',
+      owner: 'The leadership team.', timeframe: '6 to 12 months per expansion step.', cost: 'Funded from revenue and the raised round; each step needs its own business case.',
+      gate: 'Each expansion meets its named metric before the next one starts.' },
+    { n: 15, name: 'Maturity and Exit',
+      tasks: 'Keep the edge: IP, data, network, know-how. Grow the portfolio or licence the technology. Prepare the exit options: acquisition, merger, public listing, or handover to a sustaining team. Measure the lasting impact.',
+      owner: 'The leadership team with the board.', timeframe: 'Ongoing; exit when the terms are right.', cost: 'Advisory costs for an exit.',
+      gate: 'The venture sustains itself from revenue, or the exit meets the agreed terms and the impact is recorded.' }
   ];
 
   /* Fictional example paper, clearly labelled fictional. */
@@ -266,15 +308,15 @@
 
   /* Open stages per verdict. */
   function openStages(verdictKey) {
-    if (verdictKey === 'licence') return [1, 2, 3, 4, 5, 6];
+    if (verdictKey === 'licence') return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
     if (verdictKey === 'validate' || verdictKey === 'service') return [1, 2, 3];
     return [1];
   }
 
   function stageNote(verdictKey) {
-    if (verdictKey === 'licence') return 'All six stages are open. Work them in order.';
-    if (verdictKey === 'validate') return 'Stages 1 to 3 are open. Stages 4 to 6 are blocked until Stage 3 passes its gate.';
-    if (verdictKey === 'service') return 'Stages 1 to 3 are open. Stages 4 to 6 are blocked until the service offer is validated in Stage 3.';
+    if (verdictKey === 'licence') return 'All fifteen stages are open. Work them in order.';
+    if (verdictKey === 'validate') return 'Stages 1 to 3 are open. Stages 4 to 15 are blocked until Stage 3 passes its gate.';
+    if (verdictKey === 'service') return 'Stages 1 to 3 are open. Stages 4 to 15 are blocked until the service offer is validated in Stage 3.';
     return 'Only Stage 1 is open. The pipeline stops here.';
   }
 
@@ -617,7 +659,7 @@
       if (list[j].id === checked[1]) b = list[j];
     }
     if (!a || !b) { area.innerHTML = '<p class="small">Those assessments could not be found.</p>'; return; }
-    area.innerHTML = '<h4>Comparison</h4>' + window.CommergatorConsultant.renderCompare(a, b);
+    area.innerHTML = '<h4>Comparison</h4>' + window.ScipriseConsultant.renderCompare(a, b);
   }
 
   function reopenAssessment(id) {
@@ -653,7 +695,7 @@
     var rec = currentRecord();
     if (!rec) return false;
     var result = rec.result;
-    var html = window.CommergatorConsultant.buildReport({
+    var html = window.ScipriseConsultant.buildReport({
       result: result,
       answers: rec.answers,
       questions: QUESTIONS,
