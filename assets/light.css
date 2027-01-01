@@ -1,4 +1,4 @@
-/* Commergator light theme. Flyer palette. */
+/* Sciprise light theme. Flyer palette. */
 :root {
   --bg: #FFFEFB;
   --header-bg: #FFFEFB;
@@ -16,4 +16,4 @@
 }
 /* Brand orange highlights on the light design. */
 .hero .tagline { color: var(--highlight); }
-.books-band .big { color: var(--highlight); }
+.knowledge-band .big { color: var(--highlight); }

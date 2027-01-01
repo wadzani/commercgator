@@ -1,4 +1,4 @@
-/* Commergator shared layout. Colours come from the theme file (dark.css or light.css). */
+/* Sciprise shared layout. Colours come from the theme file (dark.css or light.css). */
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
@@ -143,15 +143,15 @@ section.block p.intro { max-width: 760px; color: var(--muted); margin: 0 0 24px 
 .stages h3 { margin: 0 0 4px 0; font-size: 18px; }
 .stages p { margin: 0; font-size: 15.5px; color: var(--muted); }
 
-/* Books band */
-.books-band {
+/* Knowledge band */
+.knowledge-band {
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 28px;
 }
-.books-band .big { font-size: 40px; font-weight: 800; color: var(--accent); line-height: 1.05; }
-.books-band p { margin: 10px 0 0 0; max-width: 720px; }
+.knowledge-band .big { font-size: 40px; font-weight: 800; color: var(--accent); line-height: 1.05; }
+.knowledge-band p { margin: 10px 0 0 0; max-width: 720px; }
 
 /* Pricing */
 .pricing { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
