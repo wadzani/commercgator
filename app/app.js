@@ -1,4 +1,4 @@
-/* Commergator assessment tool, version 1.
+/* Commergator assessment tool, version 2.
    All processing is client-side. Nothing is uploaded to a server.
    Scoring: each dimension has 3 questions, max 6 points.
    Dimension score = round(points / 6 * 10), a whole number 0 to 10.
