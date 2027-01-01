@@ -194,6 +194,15 @@ table.detail td.pts-cell { text-align: center; font-weight: 700; white-space: no
 #save-panel { border-top: 1px solid rgba(255, 255, 255, 0.16); margin-top: 26px; padding-top: 10px; }
 #save-panel h3 { margin-top: 8px; }
 
+/* Report figures and Words to know (plain-language report). */
+.fig-title { font-weight: 700; font-size: 16px; margin: 18px 0 6px 0; color: #FFFFFF; }
+.report-figure { margin: 12px 0; color: #FFFFFF; }
+.report-figure svg { display: block; }
+.report-figure figcaption { font-size: 14.5px; color: #E6D5CD; font-style: italic; margin-top: 8px; }
+table.words { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 14.5px; }
+table.words th { background: #FC5C1C; color: #FFFFFF; text-align: left; padding: 8px; font-size: 13.5px; }
+table.words td { border: 1px solid rgba(255, 255, 255, 0.16); padding: 8px; vertical-align: top; }
+
 /* Print: only the report prints, on white paper with dark text. */
 @media print {
   body { background: #FFFFFF; font-size: 13px; color: #1A1A1A; }
@@ -211,5 +220,10 @@ table.detail td.pts-cell { text-align: center; font-weight: 700; white-space: no
   .bar .fill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .bar .fill.low { background: #9AA3AD; opacity: 1; }
   .plan-input { border: none; border-bottom: 1px solid #9AA3AD; border-radius: 0; padding: 2px 0; background: #FFFFFF; color: #1A1A1A; }
-  .analysis, .exec-summary, .summary-box { break-inside: avoid; }
+  .analysis, .exec-summary, .summary-box, .report-figure { break-inside: avoid; }
+  .fig-title, .report-figure { color: #1A1A1A; }
+  .report-figure figcaption { color: #4B5563; }
+  .report-figure svg { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  table.words th { background: #1E0B11; color: #FFFFFF; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  table.words td { border-color: #D9DEE3; }
 }
