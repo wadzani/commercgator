@@ -17,7 +17,9 @@ untouched in `../commergator-site-v1-backup/`.
 - `alternative/index.html`: landing page, design 2 (light). White background,
   orange accent, dark text. Same content as design 1.
 - `purple/index.html`: landing page, design 3 (purple). Purple #980A80
-  background, white text and accents. Same content as design 1.
+  background, white text and accents. Different layout and shorter copy than
+  design 1: built to the Base44 app dashboard model, with a purple sidebar, a
+  greeting, a prompt box, suggestion pills and a templates grid.
 - `assets/site.css`: shared layout for all three landing pages.
 - `assets/dark.css`: dark theme colours.
 - `assets/light.css`: light theme colours.
@@ -87,7 +89,7 @@ is uploaded to a server.
 No build step and no server code. Serve the folder over HTTP and open it:
 
 ```
-cd commercgator-site
+cd commergator
 python3 -m http.server 8000
 ```
 
