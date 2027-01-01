@@ -44,7 +44,7 @@ a { color: var(--accent); }
   font-size: 17px;
   cursor: pointer;
 }
-.btn:hover { opacity: 0.92; }
+.btn:hover { background: var(--accent-deep); border-color: var(--accent-deep); opacity: 1; }
 .btn-ghost {
   display: inline-block;
   background: transparent;
