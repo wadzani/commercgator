@@ -167,6 +167,21 @@
     path: 'Choose the route, name the decision makers, and set the first three steps with owners and dates.'
   };
 
+  /* Adaptive follow-up questions, version 2. Shown for a dimension when
+     any of its 3 core questions scored 0 or 1 point. */
+  var FOLLOW_UPS = {
+    problem: 'What is stopping you from speaking to a sufferer this week, and who exactly would you speak to?',
+    solution: 'Name the one alternative buyers use today and the one way your paper beats it.',
+    evidence: 'Name one buyer you could test this with in the next 14 days.',
+    readiness: 'What is the one thing that would move this from paper to prototype?',
+    market: 'Name the beachhead segment in one sentence, with a number.',
+    competition: 'What would it cost a rival to copy this, in time or money?',
+    ip: 'Who must you ask to confirm ownership, and when will you ask?',
+    path: 'What is the first step, who owns it, and by when?'
+  };
+
+  var STORAGE_KEY = 'commergator-assessments-v1';
+
   /* The six pipeline stages. */
   var STAGES = [
     { n: 1, name: 'Assess',
@@ -192,6 +207,9 @@
   /* Fictional example paper, clearly labelled fictional. */
   var EXAMPLE = {
     title: 'Low-Cost Solar Drying of Cassava Chips for Smallholder Farmers in West Africa (fictional example)',
+    authors: 'Fictional example',
+    year: '',
+    venue: 'Fictional example',
     abstract: 'Fictional example. This study tests a low-cost solar dryer built from local materials for drying cassava chips. In field tests with farming households, drying time fell from three days in the open sun to one day, and mould losses fell by half. The study asks whether the dryer can become a product for smallholder farmers.',
     answers: [2, 2, 1, 2, 1, 1, 1, 1, 0, 2, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1]
   };
@@ -261,7 +279,9 @@
   }
 
   /* Paper text extraction. Title is the first non-empty line.
-     Abstract is the text after the word Abstract, cut at the next section heading. */
+     Abstract is the text after the word Abstract, cut at the next section heading.
+     Authors, year and venue are best-effort guesses from the first page;
+     the page shows them for the user to confirm or correct. */
   function parsePaperText(text) {
     var clean = (text || '').replace(/\r/g, '');
     var lines = clean.split('\n').map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
@@ -274,7 +294,58 @@
       if (cut > 0) abstract = abstract.slice(0, cut);
       abstract = abstract.replace(/\s+/g, ' ').trim().slice(0, 1500);
     }
-    return { title: title, abstract: abstract };
+    var authors = extractAuthors(lines);
+    var year = extractYear(clean);
+    var venue = extractVenue(lines);
+    return { title: title, abstract: abstract, authors: authors, year: year, venue: venue };
+  }
+
+  function isAffiliationLine(s) {
+    return /university|department|institute|school|hospital|faculty|college|laborator|centre|center|corresponding|email|address|@|\+?\d[\d\s\-()]{6,}\d/.test(s.toLowerCase());
+  }
+
+  function looksLikeAuthorLine(s) {
+    if (s.length < 3 || s.length > 120) return false;
+    if (/abstract|introduction|keywords|references|received|accepted|published|copyright|volume|vol\.|issue|doi\.org|http/.test(s.toLowerCase())) return false;
+    if (/\d/.test(s)) return false;
+    if (isAffiliationLine(s)) return false;
+    var words = s.split(/[\s,]+/).filter(function (w) { return w.length > 0; });
+    if (words.length < 1 || words.length > 12) return false;
+    var capped = words.filter(function (w) { return /^[A-Z][a-zA-Z'.-]+$/.test(w); }).length;
+    return capped >= Math.max(1, Math.ceil(words.length * 0.6));
+  }
+
+  function extractAuthors(lines) {
+    var out = [];
+    for (var i = 1; i < lines.length && i < 12 && out.length < 2; i++) {
+      var s = lines[i];
+      if (/^abstract\b/i.test(s) || /^keywords\b/i.test(s) || /^introduction\b/i.test(s)) break;
+      if (looksLikeAuthorLine(s)) out.push(s);
+    }
+    return out.join(', ');
+  }
+
+  function extractYear(clean) {
+    var head = clean.slice(0, 3000);
+    var m = head.match(/(published|accepted|received|copyright|©)\D{0,40}(19|20)\d{2}/i);
+    if (m) {
+      var y = m[0].match(/(19|20)\d{2}/);
+      if (y) return y[0];
+    }
+    var first = head.match(/(19|20)\d{2}/);
+    return first ? first[0] : '';
+  }
+
+  var VENUE_WORDS = /journal|proceedings|transactions|conference|review|letters|nature|science|plos|frontiers|ieee|acm|springer|elsevier|wiley|taylor|mdpi|\bbmc\b/i;
+
+  function extractVenue(lines) {
+    for (var i = 1; i < lines.length && i < 40; i++) {
+      var s = lines[i];
+      if (/^abstract\b/i.test(s)) break;
+      if (i === 0) continue;
+      if (VENUE_WORDS.test(s) && s.length <= 120 && !/\d{4}/.test(s.slice(0, 10))) return s;
+    }
+    return '';
   }
 
   function pageTextLines(tc) {
@@ -324,7 +395,7 @@
   }
 
   function setStepNav(activeStep) {
-    for (var i = 1; i <= 3; i++) {
+    for (var i = 1; i <= 4; i++) {
       var el = $('nav-step-' + i);
       if (el) el.classList.toggle('active', i === activeStep);
     }
@@ -349,6 +420,8 @@
         }
         html += '</select> <span class="pts" id="pts-' + (n - 1) + '"></span></div>';
       }
+      html += '<div class="note-box"><label for="notes-' + dim.id + '">Evidence notes (optional)</label>' +
+        '<textarea id="notes-' + dim.id + '" placeholder="What proof do you have for ' + dim.name + '? Names, numbers or facts that support your answers."></textarea></div>';
       html += '</div>';
     }
     holder.innerHTML = html;
@@ -375,6 +448,232 @@
     return { answers: answers, missing: missing };
   }
 
+  function collectNotes() {
+    var notes = {};
+    for (var d = 0; d < QUESTIONS.length; d++) {
+      var el = $('notes-' + QUESTIONS[d].id);
+      if (el && el.value.trim()) notes[QUESTIONS[d].id] = el.value.trim();
+    }
+    return notes;
+  }
+
+  function collectFollowUps() {
+    var out = {};
+    for (var d = 0; d < QUESTIONS.length; d++) {
+      var el = $('followup-' + QUESTIONS[d].id);
+      if (el && el.value.trim()) out[QUESTIONS[d].id] = el.value.trim();
+    }
+    return out;
+  }
+
+  function collectPaper() {
+    return {
+      title: $('paper-title').value.trim(),
+      abstract: $('paper-abstract').value.trim(),
+      authors: $('paper-authors').value.trim(),
+      year: $('paper-year').value.trim(),
+      venue: $('paper-venue').value.trim()
+    };
+  }
+
+  function setPaper(paper) {
+    $('paper-title').value = paper.title || '';
+    $('paper-abstract').value = paper.abstract || '';
+    $('paper-authors').value = paper.authors || '';
+    $('paper-year').value = paper.year || '';
+    $('paper-venue').value = paper.venue || '';
+  }
+
+  /* Dimensions where any of the 3 questions scored 0 or 1 point. */
+  function weakDimensionIndexes(answers) {
+    var out = [];
+    for (var d = 0; d < 8; d++) {
+      for (var q = 0; q < 3; q++) {
+        if (answers[d * 3 + q] <= 1) { out.push(d); break; }
+      }
+    }
+    return out;
+  }
+
+  function renderFollowUps(answers) {
+    var holder = $('followups');
+    if (!holder) return;
+    var weak = weakDimensionIndexes(answers);
+    var html = '';
+    if (weak.length === 0) {
+      html = '<p>Good news: every answer scored 2 points, so there are no follow-up questions. Press "Generate consultant report" below.</p>';
+    } else {
+      html = '<p>These questions appear because at least one answer in each listed dimension scored 0 or 1 point. They are optional, but your answers make the report sharper.</p>';
+      for (var i = 0; i < weak.length; i++) {
+        var dim = QUESTIONS[weak[i]];
+        html += '<div class="followup"><label for="followup-' + dim.id + '">' + dim.name + ': ' + FOLLOW_UPS[dim.id] + '</label>' +
+          '<textarea id="followup-' + dim.id + '" placeholder="Write your answer here"></textarea></div>';
+      }
+    }
+    holder.innerHTML = html;
+  }
+
+  /* Save and compare, client-side only. storage is window.localStorage in the
+     browser, or any object with getItem/setItem (injected in tests). */
+  function storageGet(storage) {
+    if (!storage) return [];
+    try {
+      var raw = storage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      var parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) { return []; }
+  }
+
+  function storageSet(storage, list) {
+    if (!storage) return false;
+    try { storage.setItem(STORAGE_KEY, JSON.stringify(list)); return true; }
+    catch (e) { return false; }
+  }
+
+  function saveAssessment(storage, record) {
+    var list = storageGet(storage);
+    record.id = 'a' + Date.now().toString(36) + Math.floor(Math.random() * 1000);
+    list.push(record);
+    storageSet(storage, list);
+    return record.id;
+  }
+
+  function deleteAssessment(storage, id) {
+    var list = storageGet(storage).filter(function (r) { return r.id !== id; });
+    storageSet(storage, list);
+    return list;
+  }
+
+  function todayStr() {
+    var d = new Date();
+    var months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    return d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+  }
+
+  function currentRecord() {
+    var collected = collectAnswers();
+    if (collected.missing.length > 0) return null;
+    return {
+      name: '',
+      date: todayStr(),
+      paper: collectPaper(),
+      answers: collected.answers,
+      followUps: collectFollowUps(),
+      notes: collectNotes(),
+      result: computeScores(collected.answers)
+    };
+  }
+
+  function renderSavedList() {
+    var holder = $('saved-list');
+    if (!holder) return;
+    var list = storageGet(typeof window !== 'undefined' ? window.localStorage : null);
+    if (list.length === 0) {
+      holder.innerHTML = '<p class="small">No assessments saved yet in this browser.</p>';
+      $('compare-area').innerHTML = '';
+      return;
+    }
+    var html = '<ul class="saved-list">';
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      html += '<li><label><input type="checkbox" class="compare-check" data-id="' + r.id + '"> Compare</label> ' +
+        '<strong>' + escapeHtml(r.name) + '</strong> <span class="small">' + escapeHtml(r.date) + ' | ' + escapeHtml(r.result.verdict) + ' | ' + r.result.overall.toFixed(1) + ' / 10</span> ' +
+        '<button type="button" class="btn-link" data-reopen="' + r.id + '">Reopen</button> ' +
+        '<button type="button" class="btn-link" data-delete="' + r.id + '">Delete</button></li>';
+    }
+    html += '</ul><p class="small">Tick two assessments and press "Compare selected" to see the dimension scores side by side.</p>' +
+      '<button type="button" class="btn-secondary" id="compare-btn">Compare selected</button>';
+    holder.innerHTML = html;
+    var btn = $('compare-btn');
+    if (btn) btn.addEventListener('click', renderCompareUI);
+    var reopenBtns = holder.querySelectorAll('[data-reopen]');
+    for (var j = 0; j < reopenBtns.length; j++) {
+      reopenBtns[j].addEventListener('click', function () { reopenAssessment(this.getAttribute('data-reopen')); });
+    }
+    var deleteBtns = holder.querySelectorAll('[data-delete]');
+    for (var k = 0; k < deleteBtns.length; k++) {
+      deleteBtns[k].addEventListener('click', function () {
+        deleteAssessment(window.localStorage, this.getAttribute('data-delete'));
+        renderSavedList();
+      });
+    }
+  }
+
+  function renderCompareUI() {
+    var area = $('compare-area');
+    if (!area) return;
+    var checked = [];
+    var boxes = document.querySelectorAll('.compare-check:checked');
+    for (var i = 0; i < boxes.length; i++) checked.push(boxes[i].getAttribute('data-id'));
+    if (checked.length !== 2) {
+      area.innerHTML = '<p class="small">Tick exactly two assessments to compare them.</p>';
+      return;
+    }
+    var list = storageGet(window.localStorage);
+    var a = null, b = null;
+    for (var j = 0; j < list.length; j++) {
+      if (list[j].id === checked[0]) a = list[j];
+      if (list[j].id === checked[1]) b = list[j];
+    }
+    if (!a || !b) { area.innerHTML = '<p class="small">Those assessments could not be found.</p>'; return; }
+    area.innerHTML = '<h4>Comparison</h4>' + window.CommergatorConsultant.renderCompare(a, b);
+  }
+
+  function reopenAssessment(id) {
+    var list = storageGet(window.localStorage);
+    var rec = null;
+    for (var i = 0; i < list.length; i++) { if (list[i].id === id) rec = list[i]; }
+    if (!rec) return;
+    setPaper(rec.paper || {});
+    for (var q = 0; q < 24; q++) {
+      var sel = $('q' + q);
+      sel.value = String(rec.answers[q]);
+      var pts = $('pts-' + q);
+      pts.textContent = rec.answers[q] + (rec.answers[q] === 1 ? ' point' : ' points');
+      sel.classList.remove('unanswered');
+    }
+    for (var d = 0; d < QUESTIONS.length; d++) {
+      var noteEl = $('notes-' + QUESTIONS[d].id);
+      if (noteEl) noteEl.value = (rec.notes && rec.notes[QUESTIONS[d].id]) || '';
+    }
+    renderFollowUps(rec.answers);
+    var fus = rec.followUps || {};
+    for (var f in fus) {
+      var el = $('followup-' + f);
+      if (el) el.value = fus[f];
+    }
+    $('step-followups').classList.remove('hidden');
+    generateReport();
+    $('save-name').value = rec.name;
+    window.scrollTo(0, 0);
+  }
+
+  function generateReport() {
+    var rec = currentRecord();
+    if (!rec) return false;
+    var result = rec.result;
+    var html = window.CommergatorConsultant.buildReport({
+      result: result,
+      answers: rec.answers,
+      questions: QUESTIONS,
+      nextActions: NEXT_ACTIONS,
+      stages: STAGES,
+      openStages: openStages(result.verdictKey),
+      stageNote: stageNote(result.verdictKey),
+      verdictMeaning: verdictMeaning(result.verdictKey),
+      paper: rec.paper,
+      followUps: rec.followUps,
+      notes: rec.notes,
+      dateStr: rec.date
+    });
+    $('report').innerHTML = html;
+    $('step-report').classList.remove('hidden');
+    $('save-panel').classList.remove('hidden');
+    setStepNav(4);
+    return true;
+  }
+
   function escapeHtml(s) {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -393,83 +692,6 @@
     return 'The paper does not contain a commercializable product. Publish and move on.';
   }
 
-  function renderReport(result, title, abstract) {
-    var open = openStages(result.verdictKey);
-    var html = '';
-    if (title) html += '<h3>' + escapeHtml(title) + '</h3>';
-    if (abstract) {
-      var short = abstract.length > 600 ? abstract.slice(0, 600) + '...' : abstract;
-      html += '<p class="small">' + escapeHtml(short) + '</p>';
-    }
-    html += '<p class="score-line">Overall score: ' + result.overall.toFixed(1) + ' out of 10</p>';
-    html += '<div class="verdict-box verdict-' + result.verdictKey + '"><h3>Verdict: ' + result.verdict + '</h3>';
-    html += '<p>' + verdictMeaning(result.verdictKey) + '</p>';
-    html += '<p>Rule applied: ' + result.rule + '</p></div>';
-
-    html += '<h3>Scores per dimension</h3>';
-    for (var d = 0; d < result.dimensions.length; d++) {
-      var dim = result.dimensions[d];
-      html += '<div class="bar-row"><span class="dim-name">' + dim.name + '</span>' +
-        '<span class="bar"><span class="fill ' + barClass(dim.score) + '" style="display:block;width:' + (dim.score * 10) + '%"></span></span>' +
-        '<span class="dim-score">' + dim.score + ' / 10</span></div>';
-    }
-
-    var gaps = result.dimensions.filter(function (dim) { return dim.score < 5; });
-    html += '<h3>Gaps to close</h3>';
-    if (gaps.length === 0) {
-      html += '<p>No dimension scored below 5. The next step is the pipeline below.</p>';
-    } else {
-      html += '<ul class="gap-list">';
-      for (var g = 0; g < gaps.length; g++) {
-        html += '<li><span class="gap-dim">' + gaps[g].name + ' (' + gaps[g].score + ' / 10):</span> ' + NEXT_ACTIONS[gaps[g].id] + '</li>';
-      }
-      html += '</ul>';
-    }
-
-    html += '<h3>The six-stage pipeline</h3>';
-    html += '<p>' + stageNote(result.verdictKey) + '</p>';
-    html += '<ol class="stage-list">';
-    for (var s = 0; s < STAGES.length; s++) {
-      var stage = STAGES[s];
-      var isOpen = open.indexOf(stage.n) !== -1;
-      html += '<li class="' + (isOpen ? '' : 'blocked') + '"><h4>Stage ' + stage.n + ': ' + stage.name + '</h4>' +
-        '<p>' + stage.tasks + '</p>' +
-        '<p>Gate: ' + stage.gate + '</p>' +
-        '<p class="status ' + (isOpen ? 'open' : 'blocked') + '">' + (isOpen ? 'OPEN' : 'BLOCKED') + '</p></li>';
-    }
-    html += '</ol>';
-
-    html += '<h3>How the score was worked out</h3>';
-    html += '<p class="small">Each dimension has 3 questions and a maximum of 6 points. Dimension score = round(points / 6 x 10). Overall score = mean of the eight dimension scores, to one decimal place.</p>';
-    html += '<table class="detail"><tr><th>Question</th><th>Your answer</th><th>Points</th></tr>';
-    var n = 0;
-    var collected = collectAnswers();
-    for (var dd = 0; dd < QUESTIONS.length; dd++) {
-      for (var qq = 0; qq < QUESTIONS[dd].questions.length; qq++) {
-        n++;
-        var item = QUESTIONS[dd].questions[qq];
-        var pts = collected.answers[n - 1];
-        var optText = '';
-        if (pts !== null) {
-          for (var o = 0; o < item.options.length; o++) {
-            if (item.options[o].p === pts) optText = item.options[o].t;
-          }
-        }
-        html += '<tr><td>' + n + '. ' + item.q + '</td><td>' + escapeHtml(optText) + '</td><td class="pts-cell">' + (pts === null ? '0' : pts) + ' / 2</td></tr>';
-      }
-    }
-    html += '</table>';
-    html += '<table class="detail"><tr><th>Dimension</th><th>Points out of 6</th><th>Score out of 10</th></tr>';
-    for (var d2 = 0; d2 < result.dimensions.length; d2++) {
-      var dm = result.dimensions[d2];
-      html += '<tr><td>' + dm.name + '</td><td class="pts-cell">' + dm.points + ' / 6</td><td class="pts-cell">' + dm.score + ' / 10</td></tr>';
-    }
-    html += '</table>';
-    html += '<p>Verdict rule applied: ' + result.rule + '</p>';
-
-    $('report').innerHTML = html;
-  }
-
   function init() {
     if (typeof pdfjsLib !== 'undefined' && pdfjsLib.GlobalWorkerOptions) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
@@ -478,6 +700,7 @@
     }
 
     renderQuestions();
+    renderSavedList();
 
     var fileInput = $('pdf-file');
     var statusEl = $('pdf-status');
@@ -499,9 +722,8 @@
         readPromise.then(function (buf) {
           return extractFromPdf(buf, pdfjsLib);
         }).then(function (paper) {
-          if (paper.title) $('paper-title').value = paper.title;
-          if (paper.abstract) $('paper-abstract').value = paper.abstract;
-          statusEl.textContent = 'Title and abstract extracted from ' + file.name + '. You can edit them below.';
+          setPaper(paper);
+          statusEl.textContent = 'Title, authors, year, venue and abstract extracted from ' + file.name + '. Check and correct them below.';
           if (!paper.title && !paper.abstract) {
             showPasteFallback('No text could be read from this PDF, so please paste the title and abstract by hand.');
           }
@@ -512,8 +734,7 @@
     }
 
     $('load-example').addEventListener('click', function () {
-      $('paper-title').value = EXAMPLE.title;
-      $('paper-abstract').value = EXAMPLE.abstract;
+      setPaper(EXAMPLE);
       for (var i = 0; i < 24; i++) {
         var sel = $('q' + i);
         sel.value = String(EXAMPLE.answers[i]);
@@ -528,8 +749,7 @@
 
     $('clear-paper').addEventListener('click', function () {
       fileInput.value = '';
-      $('paper-title').value = '';
-      $('paper-abstract').value = '';
+      setPaper({ title: '', abstract: '', authors: '', year: '', venue: '' });
       statusEl.textContent = 'No file chosen yet.';
     });
 
@@ -540,6 +760,12 @@
         $('pts-' + i).textContent = '';
         sel.classList.remove('unanswered');
       }
+      for (var d = 0; d < QUESTIONS.length; d++) {
+        var noteEl = $('notes-' + QUESTIONS[d].id);
+        if (noteEl) noteEl.value = '';
+      }
+      $('followups').innerHTML = '';
+      $('step-followups').classList.add('hidden');
       $('unanswered-note').classList.add('hidden');
     });
 
@@ -555,11 +781,36 @@
         return;
       }
       note.classList.add('hidden');
-      var result = computeScores(collected.answers);
-      renderReport(result, $('paper-title').value.trim(), $('paper-abstract').value.trim());
-      $('step-report').classList.remove('hidden');
+      renderFollowUps(collected.answers);
+      $('step-followups').classList.remove('hidden');
       setStepNav(3);
-      document.getElementById('step-report').scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('step-followups').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    $('generate-report').addEventListener('click', function () {
+      if (generateReport()) {
+        document.getElementById('step-report').scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+
+    $('save-assessment').addEventListener('click', function () {
+      var rec = currentRecord();
+      var msg = $('save-message');
+      if (!rec) {
+        msg.textContent = 'Answer all 24 questions and generate the report first.';
+        return;
+      }
+      var name = $('save-name').value.trim();
+      if (!name) name = rec.paper.title || 'Untitled assessment';
+      rec.name = name;
+      try {
+        saveAssessment(window.localStorage, rec);
+        msg.textContent = 'Saved "' + name + '" in this browser.';
+        $('save-name').value = '';
+        renderSavedList();
+      } catch (e) {
+        msg.textContent = 'Saving is not available in this browser.';
+      }
     });
 
     $('download-report').addEventListener('click', function () {
@@ -568,8 +819,7 @@
 
     $('start-again').addEventListener('click', function () {
       fileInput.value = '';
-      $('paper-title').value = '';
-      $('paper-abstract').value = '';
+      setPaper({ title: '', abstract: '', authors: '', year: '', venue: '' });
       statusEl.textContent = 'No file chosen yet.';
       for (var i = 0; i < 24; i++) {
         var sel = $('q' + i);
@@ -577,8 +827,16 @@
         $('pts-' + i).textContent = '';
         sel.classList.remove('unanswered');
       }
+      for (var d = 0; d < QUESTIONS.length; d++) {
+        var noteEl = $('notes-' + QUESTIONS[d].id);
+        if (noteEl) noteEl.value = '';
+      }
+      $('followups').innerHTML = '';
+      $('step-followups').classList.add('hidden');
       $('report').innerHTML = '';
       $('step-report').classList.add('hidden');
+      $('save-panel').classList.add('hidden');
+      $('compare-area').innerHTML = '';
       setStepNav(1);
       window.scrollTo(0, 0);
     });
@@ -589,14 +847,25 @@
     module.exports = {
       QUESTIONS: QUESTIONS,
       NEXT_ACTIONS: NEXT_ACTIONS,
+      FOLLOW_UPS: FOLLOW_UPS,
       STAGES: STAGES,
       EXAMPLE: EXAMPLE,
+      STORAGE_KEY: STORAGE_KEY,
       dimensionScore: dimensionScore,
       computeScores: computeScores,
       openStages: openStages,
       stageNote: stageNote,
+      verdictMeaning: verdictMeaning,
       parsePaperText: parsePaperText,
+      extractAuthors: extractAuthors,
+      extractYear: extractYear,
+      extractVenue: extractVenue,
       extractFromPdf: extractFromPdf,
+      weakDimensionIndexes: weakDimensionIndexes,
+      storageGet: storageGet,
+      storageSet: storageSet,
+      saveAssessment: saveAssessment,
+      deleteAssessment: deleteAssessment,
       PDFJS_URL: PDFJS_URL,
       PDFJS_WORKER_URL: PDFJS_WORKER_URL
     };

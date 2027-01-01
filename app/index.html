@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Commergator assessment tool</title>
-<meta name="description" content="Upload a research paper, answer 24 questions, and get a commercialization pipeline. Commergator runs entirely in your browser.">
+<meta name="description" content="Upload a research paper, answer 24 questions plus targeted follow-ups, and get a written consultant report with a 30-day plan. Commergator runs entirely in your browser.">
 <link rel="stylesheet" href="app.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="consultant.js"></script>
 </head>
 <body>
 <header class="app-header">
@@ -21,17 +22,18 @@
 <main>
   <div class="wrap">
     <h1>Commergator assessment tool</h1>
-    <p class="lede">Upload a research paper, answer 24 in-depth questions, and get your commercialization pipeline. Everything runs in your browser. Nothing is uploaded to a server.</p>
+    <p class="lede">Upload a research paper, answer 24 in-depth questions plus targeted follow-up questions, and get a written consultant report: executive summary, analysis per dimension, experiments with pass criteria, a 30-day plan, a risk register, and a route and funding recommendation. Everything runs in your browser. Nothing is uploaded to a server.</p>
 
     <ol class="steps-nav">
       <li class="active" id="nav-step-1"><span class="n">1</span> Upload</li>
       <li id="nav-step-2"><span class="n">2</span> Questions</li>
-      <li id="nav-step-3"><span class="n">3</span> Report</li>
+      <li id="nav-step-3"><span class="n">3</span> Follow-ups</li>
+      <li id="nav-step-4"><span class="n">4</span> Report</li>
     </ol>
 
     <section class="card" id="step-upload">
       <h2>Step 1: Upload the paper</h2>
-      <p>Choose a PDF of the research paper. Commergator reads the title and the abstract from it. You can edit both fields after extraction.</p>
+      <p>Choose a PDF of the research paper. Commergator reads the title, authors, year, venue and the abstract from it. Check and correct what it finds below.</p>
       <label for="pdf-file">Research paper (PDF)</label>
       <input type="file" id="pdf-file" accept=".pdf,application/pdf">
       <p class="small" id="pdf-status">No file chosen yet.</p>
@@ -43,6 +45,15 @@
 
       <label for="paper-title">Paper title</label>
       <input type="text" id="paper-title" placeholder="Paste or type the paper title here">
+
+      <label for="paper-authors">Authors</label>
+      <input type="text" id="paper-authors" placeholder="Paste or type the author names here">
+
+      <label for="paper-year">Year</label>
+      <input type="text" id="paper-year" placeholder="Year of publication, for example 2024">
+
+      <label for="paper-venue">Journal or venue</label>
+      <input type="text" id="paper-venue" placeholder="Journal, conference or venue name">
 
       <label for="paper-abstract">Abstract</label>
       <textarea id="paper-abstract" placeholder="Paste or type the abstract here"></textarea>
@@ -56,7 +67,7 @@
 
     <section class="card" id="step-questions">
       <h2>Step 2: Answer in-depth questions</h2>
-      <p>Twenty-four questions, three per dimension. Choose the answer that fits best. Each answer is worth 0, 1 or 2 points, and the points are shown with each question.</p>
+      <p>Twenty-four questions, three per dimension. Choose the answer that fits best. Each answer is worth 0, 1 or 2 points, and the points are shown with each question. Under each dimension there is an optional evidence notes box: write the proof behind your answers there.</p>
       <div id="questions"></div>
       <p class="small hidden" id="unanswered-note"></p>
       <div class="btn-row">
@@ -65,9 +76,30 @@
       </div>
     </section>
 
+    <section class="card hidden no-print" id="step-followups">
+      <h2>Step 3: Follow-up questions</h2>
+      <p>These appear for dimensions where at least one answer scored 0 or 1 point. Answering them makes the consultant report sharper. They are optional.</p>
+      <div id="followups"></div>
+      <div class="btn-row">
+        <button class="btn" type="button" id="generate-report">Generate consultant report</button>
+      </div>
+    </section>
+
     <section class="card hidden" id="step-report">
-      <h2>Step 3: Your commercialization pipeline</h2>
+      <h2>Step 4: Your consultant report</h2>
       <div id="report"></div>
+      <div class="no-print" id="save-panel">
+        <h3>Save and compare</h3>
+        <p class="small">Saved assessments are stored in this browser only. Nothing is uploaded to a server.</p>
+        <label for="save-name">Name this assessment</label>
+        <input type="text" id="save-name" placeholder="For example: Cassava dryer, January 2027">
+        <div class="btn-row">
+          <button class="btn-secondary" type="button" id="save-assessment">Save this assessment</button>
+        </div>
+        <p class="small" id="save-message"></p>
+        <div id="saved-list"></div>
+        <div id="compare-area"></div>
+      </div>
       <div class="btn-row no-print">
         <button class="btn" type="button" id="download-report">Download report</button>
         <button class="btn-secondary" type="button" id="start-again">Start again</button>
