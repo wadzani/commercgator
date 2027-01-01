@@ -4,7 +4,7 @@ Commergator is a platform where a researcher uploads a research paper, answers
 in-depth questions about it, and gets a commercialization pipeline. Tagline:
 "From paper to product."
 
-This is version 2: a static site with two landing page designs and a working
+This is version 2: a static site with three landing page designs and a working
 assessment tool, now with a consultant layer on top. The 24 questions, the
 scoring rules and the verdict rules are unchanged from version 1. All
 processing is client-side. Nothing is uploaded to a server. Version 1 is kept
@@ -12,13 +12,19 @@ untouched in `../commergator-site-v1-backup/`.
 
 ## What is inside
 
-- `index.html`: landing page, design 1 (dark). Deep navy background, amber accent.
+- `index.html`: landing page, design 1 (dark). Dark #1E0B11 background, orange
+  #FC5C1C accent.
 - `alternative/index.html`: landing page, design 2 (light). White background,
-  gator green accent, amber highlights. Same content as design 1.
-- `assets/site.css`: shared layout for both landing pages.
+  orange accent, dark text. Same content as design 1.
+- `purple/index.html`: landing page, design 3 (purple). Purple #980A80
+  background, white text and accents. Same content as design 1.
+- `assets/site.css`: shared layout for all three landing pages.
 - `assets/dark.css`: dark theme colours.
 - `assets/light.css`: light theme colours.
+- `assets/purple.css`: purple theme colours.
 - `assets/mark.svg`: simple geometric logo mark.
+- `assets/mark-purple.svg`: the logo mark in white and purple, for the purple
+  design.
 - `app/index.html`: the assessment tool.
 - `app/app.js`: all tool logic, including the 24 questions, the scoring rules,
   PDF text extraction, adaptive follow-ups, evidence notes, and save and
@@ -86,7 +92,8 @@ python3 -m http.server 8000
 ```
 
 Then open `http://localhost:8000/` for the dark landing page,
-`http://localhost:8000/alternative/` for the light landing page, and
+`http://localhost:8000/alternative/` for the light landing page,
+`http://localhost:8000/purple/` for the purple landing page, and
 `http://localhost:8000/app/` for the tool. Opening the files directly from
 disk also works, except that some browsers block the PDF reader when the page
 is opened as a local file, in which case the paste fallback is shown.
